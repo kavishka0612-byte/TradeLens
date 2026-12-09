@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>KOLATI — Professional Trading Terminal</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📈</text></svg>" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ============ TOP NAV ============ -->
+<header class="topbar">
+  <div class="topbar-left">
+    <div class="brand">
+      <span class="brand-logo">◆</span>
+      <span class="brand-name">KOLATI</span>
+      <span class="brand-tag">PRO</span>
+    </div>
+    <nav class="top-menu">
+      <button class="top-btn active" data-section="chart">Chart</button>
+      <button class="top-btn" data-section="screener">Screener</button>
+      <button class="top-btn" data-section="news">News</button>
+      <button class="top-btn" data-section="calendar">Calendar</button>
+    </nav>
+  </div>
+
+  <div class="topbar-center">
+    <div class="symbol-picker">
+      <button id="symbolBtn" class="symbol-btn">
+        <span id="symbolIcon" class="sym-icon">₿</span>
+        <span id="symbolName">BTCUSDT</span>
+        <span class="caret">▾</span>
+      </button>
+      <div id="symbolDropdown" class="dropdown hidden">
+        <input id="symbolSearch" type="text" placeholder="Search symbol..." />
+        <div id="symbolList" class="dropdown-list"></div>
+      </div>
+    </div>
+
+    <div class="tf-group" id="tfGroup">
+      <button class="tf-btn" data-tf="1m">1m</button>
+      <button class="tf-btn" data-tf="3m">3m</button>
+      <button class="tf-btn" data-tf="5m">5m</button>
+      <button class="tf-btn" data-tf="15m">15m</button>
+      <button class="tf-btn" data-tf="30m">30m</button>
+      <button class="tf-btn active" data-tf="1h">1H</button>
+      <button class="tf-btn" data-tf="2h">2H</button>
+      <button class="tf-btn" data-tf="4h">4H</button>
+      <button class="tf-btn" data-tf="1d">1D</button>
+      <button class="tf-btn" data-tf="1w">1W</button>
+      <button class="tf-btn" data-tf="1M">1M</button>
+    </div>
+
+    <div class="chart-type-group">
+      <button class="ctype-btn active" data-ctype="candle" title="Candlestick">🕯</button>
+      <button class="ctype-btn" data-ctype="hollow" title="Hollow Candles">▭</button>
+      <button class="ctype-btn" data-ctype="bar" title="Bars">▮</button>
+      <button class="ctype-btn" data-ctype="line" title="Line">╱</button>
+      <button class="ctype-btn" data-ctype="area" title="Area">▲</button>
+      <button class="ctype-btn" data-ctype="baseline" title="Baseline">═</button>
+      <button class="ctype-btn" data-ctype="ha" title="Heikin Ashi">♯</button>
+    </div>
+  </div>
+
+  <div class="topbar-right">
+    <div class="market-stats">
+      <div class="stat"><span class="stat-label">Price</span><span id="statPrice" class="stat-val">—</span></div>
+      <div class="stat"><span class="stat-label">24h</span><span id="statChange" class="stat-val">—</span></div>
+      <div class="stat"><span class="stat-label">High</span><span id="statHigh" class="stat-val">—</span></div>
+      <div class="stat"><span class="stat-label">Low</span><span id="statLow" class="stat-val">—</span></div>
+      <div class="stat"><span class="stat-label">Vol</span><span id="statVol" class="stat-val">—</span></div>
+    </div>
+    <button id="themeToggle" class="icon-btn" title="Toggle theme">🌓</button>
+    <button id="layoutBtn" class="icon-btn" title="Layout">⊞</button>
+    <button id="fullscreenBtn" class="icon-btn" title="Fullscreen">⛶</button>
+    <button id="settingsBtn" class="icon-btn" title="Settings">⚙</button>
+  </div>
+</header>
+
+<!-- ============ MAIN GRID ============ -->
+<main class="workspace">
+
+  <!-- LEFT DRAWING TOOLBAR -->
+  <aside class="left-toolbar" id="leftToolbar">
+    <div class="tool-section">
+      <div class="tool-title">Cursor</div>
+      <button class="tool-btn active" data-tool="cursor" title="Cursor (V)">↖</button>
+      <button class="tool-btn" data-tool="crosshair" title="Crosshair (⌥)">✛</button>
+    </div>
+    <div class="tool-section">
+      <div class="tool-title">Trend</div>
+      <button class="tool-btn" data-tool="trendline" title="Trend Line">╱</button>
+      <button class="tool-btn" data-tool="hline" title="Horizontal Line">─</button>
+      <button class="tool-btn" data-tool="vline" title="Vertical Line">│</button>
+      <button class="tool-btn" data-tool="ray" title="Ray">→</button>
+      <button class="tool-btn" data-tool="channel" title="Parallel Channel">≡</button>
+    </div>
+    <div class="tool-section">
+      <div class="tool-title">Shapes</div>
+      <button class="tool-btn" data-tool="rect" title="Rectangle">▭</button>
+      <button class="tool-btn" data-tool="circle" title="Circle">◯</button>
+      <button class="tool-btn" data-tool="brush" title="Brush">✎</button>
+    </div>
+    <div class="tool-section">
+      <div class="tool-title">Fibonacci</div>
+      <button class="tool-btn" data-tool="fib" title="Fib Retracement">⌇</button>
+      <button class="tool-btn" data-tool="fibext" title="Fib Extension">⌇⌇</button>
+      <button class="tool-btn" data-tool="fibchan" title="Fib Channel">≋</button>
+    </div>
+    <div class="tool-section">
+      <div class="tool-title">Positions</div>
+      <button class="tool-btn" data-tool="long" title="Long Position">▲</button>
+      <button class="tool-btn" data-tool="short" title="Short Position">▼</button>
+      <button class="tool-btn" data-tool="pricerange" title="Price Range">⇕</button>
+      <button class="tool-btn" data-tool="daterange" title="Date Range">⇔</button>
+    </div>
+    <div class="tool-section">
+      <div class="tool-title">Annotation</div>
+      <button class="tool-btn" data-tool="text" title="Text">T</button>
+      <button class="tool-btn" data-tool="arrow" title="Arrow">➤</button>
+      <button class="tool-btn" data-tool="sr" title="Support/Resistance">≣</button>
+    </div>
+    <div class="tool-section tool-actions">
+      <button class="tool-btn" id="undoBtn" title="Undo (Ctrl+Z)">↶</button>
+      <button class="tool-btn" id="redoBtn" title="Redo (Ctrl+Y)">↷</button>
+      <button class="tool-btn" id="clearDrawings" title="Clear all">🗑</button>
+      <button class="tool-btn" id="lockDrawings" title="Lock">🔒</button>
+    </div>
+  </aside>
+
+  <!-- CENTER: CHART + TERMINAL -->
+  <section class="center">
+    <div class="chart-wrapper">
+      <div class="chart-toolbar">
+        <button id="indicatorBtn" class="ct-btn" title="Indicators (I)">ƒx Indicators</button>
+        <button id="smcBtn" class="ct-btn" title="Smart Money Concepts">SMC</button>
+        <button id="alertBtn" class="ct-btn" title="Alerts (A)">⏰ Alerts</button>
+        <button id="screenshotBtn" class="ct-btn" title="Screenshot">📷</button>
+        <button id="resetZoomBtn" class="ct-btn" title="Reset zoom">⊙</button>
+        <div class="ohlc-bar" id="ohlcBar">
+          <span>O <b id="ohlcO">—</b></span>
+          <span>H <b id="ohlcH">—</b></span>
+          <span>L <b id="ohlcL">—</b></span>
+          <span>C <b id="ohlcC">—</b></span>
+          <span>Δ <b id="ohlcD">—</b></span>
+          <span>V <b id="ohlcV">—</b></span>
+        </div>
+      </div>
+      <div class="chart-layout" id="chartLayout">
+        <div class="chart-panel" id="chartPanel0">
+          <div class="chart-container" id="chart0"></div>
+          <div class="volume-container" id="volume0"></div>
+        </div>
+      </div>
+      <div id="loadingOverlay" class="loading-overlay">
+        <div class="spinner"></div>
+        <div>Loading market data…</div>
+      </div>
+    </div>
+
+    <!-- BOTTOM TERMINAL -->
+    <section class="terminal" id="terminal">
+      <div class="terminal-tabs">
+        <button class="t-tab active" data-tab="positions">Positions <span class="badge" id="posCount">0</span></button>
+        <button class="t-tab" data-tab="orders">Open Orders <span class="badge" id="ordCount">0</span></button>
+        <button class="t-tab" data-tab="history">Trade History</button>
+        <button class="t-tab" data-tab="alerts">Alerts <span class="badge" id="alertCount">0</span></button>
+        <button class="t-tab" data-tab="account">Account</button>
+        <div class="terminal-resizer" id="terminalResizer"></div>
+      </div>
+
+      <div class="terminal-body">
+        <!-- Trading panel (always visible on left) -->
+        <div class="trade-panel">
+          <div class="trade-tabs">
+            <button class="tr-tab active" data-side="buy">Buy / Long</button>
+            <button class="tr-tab" data-side="sell">Sell / Short</button>
+          </div>
+          <div class="trade-form">
+            <div class="order-types">
+              <button class="ot-btn active" data-otype="market">Market</button>
+              <button class="ot-btn" data-otype="limit">Limit</button>
+              <button class="ot-btn" data-otype="stop">Stop</button>
+            </div>
+            <label>Price <input id="trPrice" type="number" step="any" placeholder="Market" /></label>
+            <label>Amount <input id="trAmount" type="number" step="any" placeholder="0.00" /></label>
+            <div class="pct-row">
+              <button data-pct="25">25%</button>
+              <button data-pct="50">50%</button>
+              <button data-pct="75">75%</button>
+              <button data-pct="100">100%</button>
+            </div>
+            <label>Stop Loss <input id="trSL" type="number" step="any" /></label>
+            <label>Take Profit <input id="trTP" type="number" step="any" /></label>
+            <div class="rr-row">R:R <b id="rrRatio">—</b></div>
+            <button id="submitOrder" class="submit-order buy">PLACE BUY ORDER</button>
+            <div class="balance-row">
+              <span>Balance:</span>
+              <b id="balanceDisplay">$10,000.00</b>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab content -->
+        <div class="tab-content">
+          <div class="t-pane active" data-pane="positions">
+            <table class="t-table">
+              <thead><tr><th>Symbol</th><th>Side</th><th>Size</th><th>Entry</th><th>Mark</th><th>PnL</th><th>SL</th><th>TP</th><th></th></tr></thead>
+              <tbody id="positionsBody"></tbody>
+            </table>
+          </div>
+          <div class="t-pane" data-pane="orders">
+            <table class="t-table">
+              <thead><tr><th>Symbol</th><th>Type</th><th>Side</th><th>Size</th><th>Price</th><th>SL</th><th>TP</th><th></th></tr></thead>
+              <tbody id="ordersBody"></tbody>
+            </table>
+          </div>
+          <div class="t-pane" data-pane="history">
+            <table class="t-table">
+              <thead><tr><th>Time</th><th>Symbol</th><th>Side</th><th>Size</th><th>Entry</th><th>Exit</th><th>PnL</th></tr></thead>
+              <tbody id="historyBody"></tbody>
+            </table>
+          </div>
+          <div class="t-pane" data-pane="alerts">
+            <div class="alerts-toolbar">
+              <button id="newAlertBtn" class="ct-btn">+ New Alert</button>
+            </div>
+            <table class="t-table">
+              <thead><tr><th>Condition</th><th>Symbol</th><th>Price</th><th>Status</th><th></th></tr></thead>
+              <tbody id="alertsBody"></tbody>
+            </table>
+          </div>
+          <div class="t-pane" data-pane="account">
+            <div class="account-grid">
+              <div class="acct-card"><div class="acct-label">Equity</div><div class="acct-val" id="acctEquity">$10,000.00</div></div>
+              <div class="acct-card"><div class="acct-label">Available</div><div class="acct-val" id="acctAvail">$10,000.00</div></div>
+              <div class="acct-card"><div class="acct-label">Unrealized PnL</div><div class="acct-val" id="acctUPnL">$0.00</div></div>
+              <div class="acct-card"><div class="acct-label">Realized PnL</div><div class="acct-val" id="acctRPnL">$0.00</div></div>
+              <div class="acct-card"><div class="acct-label">Win Rate</div><div class="acct-val" id="acctWR">—</div></div>
+              <div class="acct-card"><div class="acct-label">Trades</div><div class="acct-val" id="acctTrades">0</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <!-- RIGHT WATCHLIST -->
+  <aside class="right-panel" id="rightPanel">
+    <div class="panel-tabs">
+      <button class="p-tab active" data-ptab="watchlist">Watchlist</button>
+      <button class="p-tab" data-ptab="market">Market</button>
+      <button class="p-tab" data-ptab="news">News</button>
+    </div>
+
+    <div class="p-pane active" data-ppane="watchlist">
+      <div class="wl-controls">
+        <input id="wlSearch" type="text" placeholder="Filter..." />
+        <select id="wlSort">
+          <option value="default">Default</option>
+          <option value="change">24h %</option>
+          <option value="volume">Volume</option>
+          <option value="price">Price</option>
+        </select>
+      </div>
+      <div class="wl-header">
+        <span>Symbol</span><span>Last</span><span>24h%</span>
+      </div>
+      <div id="watchlistBody" class="wl-body"></div>
+    </div>
+
+    <div class="p-pane" data-ppane="market">
+      <div class="market-overview">
+        <div class="mo-card"><div class="mo-label">BTC Dominance</div><div class="mo-val" id="btcDom">—</div></div>
+        <div class="mo-card"><div class="mo-label">Total Market Cap</div><div class="mo-val" id="totalMcap">—</div></div>
+        <div class="mo-card"><div class="mo-label">24h Volume</div><div class="mo-val" id="totalVol">—</div></div>
+        <div class="mo-card"><div class="mo-label">Active Coins</div><div class="mo-val" id="activeCoins">—</div></div>
+      </div>
+      <h4>🔥 Trending</h4>
+      <div id="trendingList" class="mini-list"></div>
+      <h4>🚀 Top Gainers</h4>
+      <div id="gainersList" class="mini-list"></div>
+      <h4>📉 Top Losers</h4>
+      <div id="losersList" class="mini-list"></div>
+    </div>
+
+    <div class="p-pane" data-ppane="news">
+      <div id="newsList" class="news-list"></div>
+    </div>
+  </aside>
+</main>
+
+<!-- ============ MODALS ============ -->
+<div id="indicatorModal" class="modal hidden">
+  <div class="modal-content">
+    <div class="modal-head">
+      <h3>Indicators</h3>
+      <button class="modal-close" data-close>✕</button>
+    </div>
+    <input id="indicatorSearch" type="text" placeholder="Search indicators..." />
+    <div class="indicator-grid" id="indicatorList"></div>
+    <div class="modal-foot">
+      <b>Active:</b> <span id="activeIndicators">None</span>
+    </div>
+  </div>
+</div>
+
+<div id="smcModal" class="modal hidden">
+  <div class="modal-content">
+    <div class="modal-head">
+      <h3>Smart Money Concepts</h3>
+      <button class="modal-close" data-close>✕</button>
+    </div>
+    <div class="smc-options" id="smcOptions"></div>
+  </div>
+</div>
+
+<div id="alertModal" class="modal hidden">
+  <div class="modal-content">
+    <div class="modal-head">
+      <h3>Create Alert</h3>
+      <button class="modal-close" data-close>✕</button>
+    </div>
+    <div class="alert-form">
+      <label>Condition
+        <select id="alertCondition">
+          <option value="cross_up">Price crosses up</option>
+          <option value="cross_down">Price crosses down</option>
+          <option value="above">Price above</option>
+          <option value="below">Price below</option>
+        </select>
+      </label>
+      <label>Price <input id="alertPrice" type="number" step="any" /></label>
+      <label>Message <input id="alertMsg" type="text" placeholder="Optional message" /></label>
+      <button id="createAlertBtn" class="submit-order buy">CREATE ALERT</button>
+    </div>
+  </div>
+</div>
+
+<div id="layoutModal" class="modal hidden">
+  <div class="modal-content small">
+    <div class="modal-head">
+      <h3>Chart Layout</h3>
+      <button class="modal-close" data-close>✕</button>
+    </div>
+    <div class="layout-choices">
+      <button data-layout="1" class="layout-opt">1 Chart</button>
+      <button data-layout="2h" class="layout-opt">2 Horizontal</button>
+      <button data-layout="2v" class="layout-opt">2 Vertical</button>
+      <button data-layout="4" class="layout-opt">4 Charts</button>
+    </div>
+  </div>
+</div>
+
+<div id="ctxMenu" class="ctx-menu hidden"></div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
